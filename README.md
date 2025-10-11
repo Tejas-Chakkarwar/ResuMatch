@@ -81,9 +81,15 @@ The app works out of the box with mock data. Just open `index.html` in your brow
 
 ✅ **Real-time Job Search** - Fetches current job postings based on your preferences
 
+✅ **Smart Filtering** - Automatically filters out:
+- Category pages (e.g., "1000+ jobs")
+- Search result pages
+- Generic job listing pages
+- Only shows actual individual job postings
+
 ✅ **Smart Parsing** - Automatically extracts:
-- Job titles
-- Company names
+- Clean job titles (removes site names)
+- Actual company names (from Greenhouse, Lever, Workday, etc.)
 - Locations
 - Salary ranges (when available)
 - Required skills/technologies
@@ -91,7 +97,17 @@ The app works out of the box with mock data. Just open `index.html` in your brow
 
 ✅ **Clickable Links** - "Apply Now" button opens actual job posting in new tab
 
-✅ **Fallback Support** - Gracefully falls back to mock data if API fails
+✅ **Fallback Support** - Gracefully falls back to mock data if no actual postings found
+
+### How the Job Search Works
+
+1. **Query Construction**: Builds specific query like "Frontend Developer full time position at specific company apply now 2024"
+2. **API Call**: Tavily searches the web for matching job postings
+3. **Smart Filtering**: Removes category pages and keeps only individual job postings
+4. **Data Extraction**: Parses company names, locations, salaries, skills from content
+5. **Display**: Shows up to 10 clean, actionable job opportunities
+
+**Note**: Check the browser console (F12 → Console) to see filtering statistics like "Filtered 15 results down to 8 actual job postings"
 
 ## Features in Detail
 

@@ -72,12 +72,35 @@ INCLUDE_DOMAINS: [
 ]
 ```
 
+## How the Filtering Works
+
+The app automatically filters out category/search pages to show only actual job postings:
+
+**Filtered Out:**
+- Pages with titles like "1000+ Full Stack Developer Jobs"
+- Indeed/LinkedIn search result pages
+- Generic job listing pages
+- Category browsing pages
+
+**Kept:**
+- Individual job postings from company career sites
+- Direct job postings on Greenhouse, Lever, Workday
+- Specific job opportunities with company names
+
+You'll see console logs like: `Filtered 15 results down to 8 actual job postings`
+
 ## Troubleshooting
 
 ### "Using mock data" message in console
 - Check that `USE_MOCK_DATA` is set to `false`
 - Verify your API key is correct
 - Make sure you're not using the placeholder key
+
+### Getting category pages instead of actual jobs
+- The app now automatically filters these out
+- If you see mock data, it means no actual job postings passed the filters
+- Try different role selections or job types
+- Check console for filtering statistics
 
 ### API returns no results
 - Try different role selections

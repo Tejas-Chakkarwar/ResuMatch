@@ -149,11 +149,11 @@ function updateAPIStatus() {
     if (typeof CONFIG === 'undefined' || CONFIG.USE_MOCK_DATA || !CONFIG.TAVILY_API_KEY || CONFIG.TAVILY_API_KEY === 'YOUR_TAVILY_API_KEY_HERE') {
         statusDot.classList.add('mock');
         statusDot.classList.remove('live');
-        statusText.textContent = 'Using Mock Data';
+            statusText.textContent = 'Demo Mode';
     } else {
         statusDot.classList.add('live');
         statusDot.classList.remove('mock');
-        statusText.textContent = 'Tavily API Connected';
+            statusText.textContent = 'Live Jobs';
     }
 }
 
@@ -228,13 +228,13 @@ function handleFileUpload(file) {
     // Validate file type
     const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
     if (!validTypes.includes(file.type)) {
-        alert('Please upload a PDF or DOC file');
+        alert('Please upload a PDF, DOC, or DOCX file.');
         return;
     }
 
     // Validate file size (max 10MB)
     if (file.size > 10 * 1024 * 1024) {
-        alert('File size must be less than 10MB');
+        alert('File is too large. Please upload a file smaller than 10MB.');
         return;
     }
 
@@ -252,7 +252,7 @@ function handleFileUpload(file) {
         }
         
         progressFill.style.width = progress + '%';
-        progressText.textContent = `Uploading... ${Math.round(progress)}%`;
+        progressText.textContent = `Uploading ${Math.round(progress)}%`;
         
         if (progress >= 100) {
             clearInterval(interval);
@@ -300,13 +300,13 @@ removeFile.addEventListener('click', () => {
 analyzeBtn.addEventListener('click', () => {
     // Validate one more time before submitting
     if (!selectedRole || !selectedJobType || !uploadedResume) {
-        alert('Please complete all required fields:\n• Target Role\n• Job Type\n• Resume Upload');
+        alert('Missing info! Need:\n• Target role\n• Job type\n• Resume file');
         return;
     }
     
     // Add loading state
     analyzeBtn.innerHTML = `
-        <span class="loading">Analyzing Resume...</span>
+        <span class="loading">Searching...</span>
         <svg class="loading" width="20" height="20" viewBox="0 0 20 20" fill="none">
             <path d="M10 3V7M10 13V17M17 10H13M7 10H3M14.95 14.95L12.12 12.12M7.88 7.88L5.05 5.05M14.95 5.05L12.12 7.88M7.88 12.12L5.05 14.95" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         </svg>
@@ -325,12 +325,18 @@ analyzeBtn.addEventListener('click', () => {
             // Display jobs
             displayJobs();
             
+            // Show notification about data source
+            const isUsingMock = jobs === mockJobs || jobs.length === mockJobs.length;
+            if (isUsingMock && !CONFIG.USE_MOCK_DATA) {
+                console.warn('Using mock data as fallback - no actual job postings found');
+            }
+            
             // Scroll to results
             resultsSection.scrollIntoView({ behavior: 'smooth' });
             
             // Reset button state
             analyzeBtn.innerHTML = `
-                <span>Analyze Resume</span>
+                <span>Find Jobs Now</span>
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                     <path d="M5 10H15M15 10L11 6M15 10L11 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -338,7 +344,7 @@ analyzeBtn.addEventListener('click', () => {
         })
         .catch(error => {
             console.error('Error fetching jobs:', error);
-            alert('Error fetching job postings. Using mock data instead.');
+            alert('Connection failed. Showing demo jobs.');
             fetchedJobs = mockJobs;
             
             // Hide upload section and show results
@@ -353,7 +359,7 @@ analyzeBtn.addEventListener('click', () => {
             
             // Reset button state
             analyzeBtn.innerHTML = `
-                <span>Analyze Resume</span>
+                <span>Find Jobs Now</span>
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                     <path d="M5 10H15M15 10L11 6M15 10L11 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -388,9 +394,11 @@ async function fetchJobPostings() {
             'product-manager': 'Product Manager'
         };
         
-        const jobTypeQuery = selectedJobType === 'internship' ? 'internship' : 'full time';
+        const jobTypeQuery = selectedJobType === 'internship' ? 'internship position' : 'full time position';
         const roleQuery = roleNames[selectedRole] || selectedRole;
-        const searchQuery = `${roleQuery} ${jobTypeQuery} job openings hiring now 2024`;
+        
+        // More specific query to get actual job postings
+        const searchQuery = `${roleQuery} ${jobTypeQuery} at specific company apply now 2024`;
         
         console.log('Searching Tavily for:', searchQuery);
         
@@ -405,8 +413,8 @@ async function fetchJobPostings() {
                 query: searchQuery,
                 search_depth: CONFIG.SEARCH_DEPTH,
                 max_results: CONFIG.MAX_RESULTS,
-                include_domains: CONFIG.INCLUDE_DOMAINS,
                 include_answer: true
+                // Removed include_domains to get broader, more specific results
             })
         });
         
@@ -432,25 +440,77 @@ function parseTavilyResults(results) {
         return mockJobs;
     }
     
-    return results.map((result, index) => {
+    // Filter out category/search pages
+    const filteredResults = results.filter(result => {
+        const title = result.title.toLowerCase();
+        const url = result.url.toLowerCase();
+        
+        // Exclude if it's clearly a category/search page
+        const isCategoryPage = 
+            title.includes('jobs, employment') ||
+            title.includes('job search') ||
+            title.includes('search results') ||
+            title.includes('browse jobs') ||
+            title.includes('find jobs') ||
+            title.includes('- indeed') && !url.includes('/viewjob') ||
+            title.includes('job listings') ||
+            url.includes('/jobs/search') ||
+            url.includes('/jobs?') ||
+            url.includes('browse-jobs') ||
+            // Check if title is just a generic category
+            /^\d+\+?\s+\w+.*jobs/i.test(title);
+            
+        return !isCategoryPage;
+    });
+    
+    console.log(`Filtered ${results.length} results down to ${filteredResults.length} actual job postings`);
+    
+    // If we filtered out everything, fall back to mock data
+    if (filteredResults.length === 0) {
+        console.warn('No actual job postings found, using mock data');
+        return mockJobs;
+    }
+    
+    return filteredResults.slice(0, 10).map((result, index) => {
         // Extract company name from URL or title
         let company = 'Company';
         let location = 'Remote';
         let salary = 'Competitive';
         let workType = 'Remote';
         
-        // Try to extract company from URL
-        if (result.url.includes('linkedin.com')) {
-            company = 'LinkedIn';
-        } else if (result.url.includes('indeed.com')) {
-            company = 'Indeed';
-        } else if (result.url.includes('glassdoor.com')) {
-            company = 'Glassdoor';
-        } else {
-            // Try to extract from domain
-            const urlParts = new URL(result.url).hostname.split('.');
-            company = urlParts[urlParts.length - 2] || 'Company';
-            company = company.charAt(0).toUpperCase() + company.slice(1);
+        // Try to extract actual company name from title or content
+        // Look for patterns like "Company Name hiring" or "at Company Name"
+        const companyPatterns = [
+            /(?:at|@)\s+([A-Z][a-zA-Z0-9\s&.,-]+?)(?:\s+[-|•]|\s+is|\s+hiring|\s+seeks|$)/,
+            /([A-Z][a-zA-Z0-9\s&.,-]+?)\s+(?:is hiring|seeks|hiring|looking for)/i,
+            /^([A-Z][a-zA-Z0-9\s&.,-]+?)\s+[-:]/, // Company name at start of title
+        ];
+        
+        for (const pattern of companyPatterns) {
+            const match = result.title.match(pattern) || result.content?.match(pattern);
+            if (match && match[1] && match[1].length < 50) {
+                company = match[1].trim();
+                break;
+            }
+        }
+        
+        // Fallback: extract from URL
+        if (company === 'Company') {
+            if (result.url.includes('greenhouse.io')) {
+                const match = result.url.match(/boards\.greenhouse\.io\/([^/]+)/);
+                if (match) company = match[1].replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            } else if (result.url.includes('lever.co')) {
+                const match = result.url.match(/jobs\.lever\.co\/([^/]+)/);
+                if (match) company = match[1].replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            } else if (result.url.includes('workday.com')) {
+                const match = result.url.match(/([a-z0-9-]+)\.wd\d+\.myworkdayjobs\.com/);
+                if (match) company = match[1].replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            } else {
+                // Generic domain extraction
+                const urlParts = new URL(result.url).hostname.split('.');
+                company = urlParts[0] === 'www' ? urlParts[1] : urlParts[0];
+                company = company.charAt(0).toUpperCase() + company.slice(1);
+            }
         }
         
         // Extract location from content if available
@@ -484,6 +544,26 @@ function parseTavilyResults(results) {
             tags.push('View Details');
         }
         
+        // Clean up job title - remove company name and site suffixes
+        let jobTitle = result.title;
+        
+        // Remove common suffixes
+        jobTitle = jobTitle.replace(/\s*[-|•]\s*(LinkedIn|Indeed|Glassdoor|Monster|Dice|SimplyHired|AngelList|Built In|ZipRecruiter).*$/i, '');
+        jobTitle = jobTitle.replace(/\s*[-|•]\s*\d+\s*reviews?.*$/i, '');
+        
+        // Remove company name from title if it's at the end
+        if (company !== 'Company') {
+            const companyRegex = new RegExp(`\\s*[-|•@]?\\s*${company.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i');
+            jobTitle = jobTitle.replace(companyRegex, '');
+        }
+        
+        // Remove "at [company]" pattern
+        jobTitle = jobTitle.replace(/\s+at\s+[A-Z][a-zA-Z0-9\s&.,-]+$/i, '');
+        
+        // Trim and clean up
+        jobTitle = jobTitle.trim();
+        if (!jobTitle) jobTitle = result.title; // Fallback to original if we cleaned too much
+        
         // Calculate match score (random for now, but you can use ML model later)
         const match = Math.floor(Math.random() * 20) + 75; // 75-95%
         
@@ -493,7 +573,7 @@ function parseTavilyResults(results) {
         
         return {
             id: index + 1,
-            title: result.title,
+            title: jobTitle,
             company: company,
             location: location,
             salary: salary,
@@ -527,11 +607,11 @@ function displayJobs() {
         'product-manager': 'Product Manager'
     };
     
-    const jobTypeDisplay = selectedJobType === 'internship' ? 'Internship' : 'Full-Time';
+    const jobTypeDisplay = selectedJobType === 'internship' ? 'internship' : 'full-time';
     const roleDisplay = roleNames[selectedRole] || selectedRole;
     
     const jobsToDisplay = fetchedJobs.length > 0 ? fetchedJobs : mockJobs;
-    resultsCount.textContent = `Found ${jobsToDisplay.length} ${jobTypeDisplay} ${roleDisplay} positions matching your profile`;
+    resultsCount.textContent = `${jobsToDisplay.length} ${jobTypeDisplay} ${roleDisplay} jobs found`;
     
     jobsToDisplay.forEach((job, index) => {
         const jobCard = createJobCard(job);
@@ -587,7 +667,7 @@ function applyToJob(jobId) {
         // Open the actual job posting in a new tab
         window.open(job.url, '_blank');
     } else {
-        alert(`Application submitted for ${job.title} at ${job.company}!\n\nThis is a demo - no actual application was sent.`);
+        alert(`[TRANSMISSION SENT]\nTARGET: ${job.title}\nCOMPANY: ${job.company}\n\n[DEMO MODE - NO DATA TRANSMITTED]`);
     }
 }
 
@@ -633,7 +713,7 @@ exportSuggestions.addEventListener('click', () => {
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
             <path d="M16.67 6.33L8 15L3.33 10.33" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        Exported!
+        DATA EXPORTED
     `;
     setTimeout(() => {
         exportSuggestions.innerHTML = originalText;
@@ -648,11 +728,11 @@ applySuggestions.addEventListener('click', () => {
     applySuggestions.disabled = true;
     
     setTimeout(() => {
-        alert('Suggestions applied successfully!\n\nYour optimized resume has been generated.\n\nThis is a demo - in production, this would generate an improved resume file.');
+        alert('Done! Tips downloaded.');
         suggestionsModal.classList.remove('active');
         document.body.style.overflow = 'auto';
         
-        applySuggestions.innerHTML = 'Apply Suggestions';
+        applySuggestions.innerHTML = 'Apply Now';
         applySuggestions.disabled = false;
     }, 2000);
 });
