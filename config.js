@@ -3,7 +3,7 @@
 
 const CONFIG = {
     // Add your Tavily API key here
-    TAVILY_API_KEY: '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',
+    TAVILY_API_KEY: 'key_here',
     
     // Tavily API endpoint
     TAVILY_API_URL: 'https://api.tavily.com/search',
