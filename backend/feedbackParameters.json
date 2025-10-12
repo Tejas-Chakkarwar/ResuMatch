@@ -1,0 +1,89 @@
+{
+  "evaluation_criteria": [
+    {
+      "category": "Technical Competence",
+      "weight": 0.25,
+      "factors": [
+        "Technical Skills Match",
+        "Depth vs Breadth of Knowledge",
+        "Project Complexity",
+        "Quantified Impact (metrics, performance gains)",
+        "Tooling and Framework Relevance",
+        "Coding Foundations (algorithms, data structures)"
+      ]
+    },
+    {
+      "category": "Experience and Professional Impact",
+      "weight": 0.25,
+      "factors": [
+        "Relevance of Past Roles",
+        "Achievements and Contributions",
+        "Responsibility Level (ownership vs support)",
+        "Career Progression and Growth",
+        "Industry or Domain Fit"
+      ]
+    },
+    {
+      "category": "Projects and Research",
+      "weight": 0.20,
+      "factors": [
+        "Innovation and Creativity",
+        "End-to-End Execution",
+        "Scalability and Optimization",
+        "Collaboration and Team Involvement",
+        "Reproducibility and Documentation Quality"
+      ]
+    },
+    {
+      "category": "Communication and Presentation",
+      "weight": 0.10,
+      "factors": [
+        "Clarity and Conciseness",
+        "Grammar and Formatting",
+        "Storytelling (problem–approach–impact)",
+        "Resume or Cover Letter Customization"
+      ]
+    },
+    {
+      "category": "Education and Academic Foundation",
+      "weight": 0.10,
+      "factors": [
+        "Relevance of Degree or Major",
+        "Academic Performance (GPA or equivalent)",
+        "University or Program Rigor",
+        "Key Coursework Alignment",
+        "Research, Publications, or Thesis Work"
+      ]
+    },
+    {
+      "category": "Soft Skills and Cultural Fit",
+      "weight": 0.10,
+      "factors": [
+        "Leadership and Mentorship Experience",
+        "Teamwork and Collaboration",
+        "Initiative and Proactiveness",
+        "Adaptability and Continuous Learning",
+        "Communication and Professionalism"
+      ]
+    },
+    {
+      "category": "Application-Specific Factors",
+      "weight": 0.10,
+      "factors": [
+        "Cover Letter Quality",
+        "Portfolio, GitHub, or LinkedIn Completeness",
+        "Certifications and Credibility",
+        "Online Presence (blog, talks, open-source)",
+        "Referrals or Networking Edge"
+      ]
+    }
+  ],
+  "scoring_scale": {
+    "0": "Not Demonstrated",
+    "1-3": "Below Average",
+    "4-6": "Average",
+    "7-8": "Strong",
+    "9-10": "Exceptional"
+  },
+  "overall_score_formula": "sum(category_weight * average_factor_score_per_category)"
+}

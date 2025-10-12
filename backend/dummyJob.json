@@ -1,0 +1,35 @@
+{
+  "role_title": "Applied Machine Learning Engineer - Core Platform",
+  "company": "GlobalTech (A FAANG Company)",
+  "location": "Seattle, WA / Silicon Valley, CA / New York, NY",
+  "job_level": "L4/L5 (Mid-to-Senior Level)",
+  "job_summary": "GlobalTech is seeking a world-class Applied Machine Learning Engineer to design, build, and deploy production-grade ML systems at an internet scale. You will be responsible for the end-to-end lifecycle of critical models used by hundreds of millions of users, driving improvements in personalization, search relevance, or platform optimization.",
+  "key_responsibilities": [
+    "Develop and productionize high-performance deep learning models using TensorFlow and PyTorch for our core services, handling massive, real-time data streams.",
+    "Implement robust MLOps practices, including automated model training, versioning, testing, and deployment using Kubernetes and Docker on our proprietary cloud infrastructure (or AWS/GCP/Azure).",
+    "Focus heavily on model optimization and low-latency inference, utilizing techniques like quantization, pruning, and high-performance serving frameworks (e.g., NVIDIA Triton, ONNX) to meet strict latency SLAs.",
+    "Architect and maintain scalable data pipelines (e.g., using Spark or Flink) to feed features to training and serving infrastructure.",
+    "Collaborate with research scientists and platform engineers to translate cutting-edge research into product features that impact the user experience globally."
+  ],
+  "basic_qualifications": {
+    "education": "B.S. or M.S. in Computer Science, Engineering, or a related quantitative field.",
+    "experience": "3+ years of professional experience in software development with a focus on machine learning, or 1+ years with a relevant Ph.D. or Master's degree."
+  },
+  "preferred_qualifications": {
+    "technical_expertise": [
+      "Deep expertise in Python and solid software engineering fundamentals (data structures, algorithms, system design).",
+      "Hands-on experience deploying ML systems into production (MLOps) using cloud services (AWS/GCP/Azure) and container orchestration (Kubernetes, Docker).",
+      "Proven ability to optimize complex models for low-latency, high-throughput environments.",
+      "Experience in one or more domains: Computer Vision (YOLO, object detection), NLP, or Recommender Systems.",
+      "Experience with distributed systems and large-scale data processing tools (e.g., Spark, Hadoop, Kafka)."
+    ],
+    "cultural_fit": [
+      "A proactive, ownership-driven mindset with a bias for action and delivery.",
+      "Excellent communication skills for presenting complex technical results to non-technical stakeholders."
+    ]
+  },
+  "compensation_range": {
+    "base_salary": "$160,000 - $250,000",
+    "total_compensation_potential": "Up to $400,000+ (including stock and bonus)"
+  }
+}

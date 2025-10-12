@@ -1,0 +1,156 @@
+{
+  "name": "Yash Prabhakar Khairnar",
+  "contact": {
+    "phone": "+1 (408) 569-4072",
+    "location": "San Jose, CA 95110",
+    "email": "yashkvk7@gmail.com",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "portfolio": "Portfolio"
+  },
+  "education": [
+    {
+      "degree": "Master of Science in Computer Science",
+      "institution": "San Jose State University",
+      "location": "San Jose, CA",
+      "dates": "August 2025 - May 2027",
+      "coursework": [
+        "Machine Learning",
+        "Cloud Computing",
+        "Graduate Writing"
+      ]
+    },
+    {
+      "degree": "Bachelor of Engineering in Computer Engineering",
+      "institution": "Savitribai Phule Pune University",
+      "location": "Pune, India",
+      "dates": "June 2020 - June 2024",
+      "gpa": "9.0/10"
+    }
+  ],
+  "technical_skills": {
+    "programming_languages": [
+      "Python",
+      "C++",
+      "JavaScript",
+      "TypeScript",
+      "HTML/CSS"
+    ],
+    "frameworks": [
+      "React",
+      "Next.js",
+      "Node.js",
+      "Django",
+      "Flask",
+      "Express.js",
+      "Fast API",
+      "Tailwindess"
+    ],
+    "ai_ml": [
+      "TensorFlow",
+      "PyTorch",
+      "Keras",
+      "ROS",
+      "Scikit-learn",
+      "LangChain",
+      "Streamlit",
+      "OpenCV",
+      "YOLO",
+      "NVIDIA Triton",
+      "ONNX",
+      "spaCy",
+      "NLTK",
+      "NumPy",
+      "Pandas",
+      "Matplotlib"
+    ],
+    "databases": [
+      "MySQL",
+      "SQL Alchemy",
+      "MongoDB",
+      "Mongoose",
+      "PostgreSQL",
+      "Prisma",
+      "Redis",
+      "DynamoDB"
+    ],
+    "cloud_devops": [
+      "AWS",
+      "Cloudflare",
+      "Git",
+      "Docker",
+      "Kubernetes"
+    ]
+  },
+  "experience": [
+    {
+      "title": "Software Engineer",
+      "company": "Accurate Industrial Controls Pvt. Ltd.",
+      "location": "Pune, India",
+      "dates": "July 2024 - June 2025",
+      "description": [
+        "Led a 6-member cross-functional team to develop a remote generator monitoring system with anomaly detection, Remaining Useful Life prediction, and predictive maintenance models, achieving 93% accuracy on 500+ hours of operational data",
+        "Built an ANPR application using YOLOv11 and PaddleOCR with preprocessing pipelines, improving plate detection and text extraction to 97% accuracy",
+        "Eliminated 100% of manual intervention in LPG cylinder inspection by designing a ROS-based pre-filling pipeline with NVIDIA Triton Server, YOLO for defect detection, and EasyOCR for text extraction, producing 93% model accuracy"
+      ]
+    },
+    {
+      "title": "Artificial Intelligence Intern",
+      "company": "Accurate Industrial Controls Pvt. Ltd.",
+      "location": "Pune, India",
+      "dates": "August 2023 - November 2023",
+      "description": [
+        "Automated an anomaly detection pipeline for copper coils by leveraging Patch Core and YOLO for defect identification and object tracking, with image compression to optimize performance",
+        "Reduced inference latency of a real-time video streaming app to 50 ms through pipeline optimization, GPU acceleration, multi-threading, and frame skipping",
+        "Researched and evaluated pathfinding and collision avoidance algorithms like A* and Potential Fields for an autonomous boat navigation system"
+      ]
+    },
+    {
+      "title": "Deep Learning Intern",
+      "company": "Resolute AI Software Pvt. Ltd.",
+      "location": "Bengaluru, India",
+      "dates": "November 2022 - February 2023",
+      "description": [
+        "Created a facial recognition attendance system with 90% accuracy and less than 2% FPR by combining MTCNN-based detection/alignment and an ANN for feature matching",
+        "Engineered a PDF resume parser using PyPDF2 and Regex to extract structured data into JSON, automating 70% of manual data entry and improving efficiency",
+        "Developed and deployed YOLO models for industrial automation, achieving 92% detection accuracy and streamlining inventory tracking through end-to-end ML pipelines"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Slique Job Search Platform",
+      "technologies": [
+        "Next.js",
+        "Tailwindess",
+        "AWS",
+        "PostgreSQL",
+        "Prisma",
+        "OAuth",
+        "Google Gemini API"
+      ],
+      "description": [
+        "Built a full-stack platform connecting fashion models and brands with scalable backend and responsive UI",
+        "Implemented real-time chat, notifications, and workflows for hiring, job posting, contracts, and scheduling",
+        "Integrated Gemini API to enable GenAI-based job post and resume generation, streamlining casting"
+      ]
+    },
+    {
+      "name": "4Bit Early Cancer detection",
+      "technologies": [
+        "React",
+        "Flask",
+        "FastAPI",
+        "Keras",
+        "Scikit-learn",
+        "Pandas",
+        "Matplotlib"
+      ],
+      "description": [
+        "Analyzed 1000+ plasma and serum samples to identify key cancer-causing metabolomic biomarkers",
+        "Applied statistical tests like Shapiro-Wilk, t-Test, Kruskal-Wallis and Random Forest for feature elimination",
+        "Trained Ridge/XGBoost to achieve 100% plasma and 90.91% serum accuracy, enabling earlier cancer detection"
+      ]
+    }
+  ]
+}
