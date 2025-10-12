@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import demoResumeData from "../../src/data/demoResume.json";
 
 // Initialize Gemini AI
 const genAI = new GoogleGenerativeAI(process.env.NEXT_PUBLIC_GEMINI_API_KEY || "");
@@ -46,6 +47,29 @@ interface JobEvaluation {
   key_suggestions: string[];
 }
 
+// Resume HTML Generation Constants
+const RESUME_SYSTEM_PROMPT = `You are a schema-agnostic resume formatter.
+Input: a resume in ANY format (JSON or text) and an optional job description.
+Output: ONE complete, single-column, ATS-safe HTML document.
+- Allowed tags only: html, head, meta, style, body, h1, h2, h3, p, ul, li, a, strong, em, span, section, hr
+- No tables, images, icons, columns, headers/footers.
+- Infer common sections when present; omit missing ones. Do not invent facts, employers, dates, or numbers.
+- Prefer YYYY–MM or "Month YYYY"; ongoing roles: end date "Present".
+- Return ONLY valid <html>...</html>.`;
+
+const RESUME_CSS_BLOCK = `<style>
+*{box-sizing:border-box}
+body{margin:0.6in;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.35}
+h1{font-size:26px;margin:0 0 4px 0}
+h2{font-size:16px;margin:18px 0 6px 0;text-transform:uppercase;letter-spacing:.5px}
+h3{font-size:14px;margin:10px 0 2px 0}
+p{margin:0 0 6px 0}
+ul{margin:6px 0 6px 18px;padding:0}
+li{margin:0 0 4px 0}
+.meta{color:#333;font-size:12.5px;margin-bottom:8px}
+@page{size:Letter;margin:0.6in}
+</style>`;
+
 export default function ResuMatchApp() {
   const [step, setStep] = useState(1);
   const [targetRole, setTargetRole] = useState("");
@@ -56,6 +80,10 @@ export default function ResuMatchApp() {
   const [loading, setLoading] = useState(false);
   const [resumeText, setResumeText] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  // Resume generation state
+  const [isGeneratingResume, setIsGeneratingResume] = useState(false);
+  const [resumeGenerationError, setResumeGenerationError] = useState("");
 
   // Send data to external endpoint
   const sendToExternalEndpoint = async (endpoint: string, payload: any) => {
@@ -586,8 +614,9 @@ Provide honest, specific, and actionable feedback. Be critical but constructive.
     try {
       // Import PDF.js dynamically (client-side only)
       const pdfjsLib = await import("pdfjs-dist");
-      // Use local worker file (more reliable than CDN)
-      pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf-worker/pdf.worker.min.mjs';
+      
+      // Use a working CDN URL structure (verified to work)
+      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.296/build/pdf.worker.min.mjs`;
 
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -604,33 +633,109 @@ Provide honest, specific, and actionable feedback. Be critical but constructive.
       await parseResume(fullText);
     } catch (error) {
       console.error("File upload error:", error);
-      alert("Failed to process PDF. Please try again.");
+      
+      // Provide more specific error messages
+      let errorMessage = "Error processing PDF. Please try again.";
+      
+      if (error instanceof Error) {
+        if (error.message.includes("worker")) {
+          errorMessage = "PDF processing service is temporarily unavailable. Please try again in a moment.";
+        } else if (error.message.includes("Invalid PDF")) {
+          errorMessage = "Invalid PDF file. Please ensure the file is a valid PDF document.";
+        } else if (error.message.includes("Password")) {
+          errorMessage = "This PDF is password protected. Please provide an unprotected PDF file.";
+        }
+      }
+      
+      alert(errorMessage);
       setLoading(false);
+    }
+  };
+
+  // Normalize HTML output for resume generation
+  const normalizeHtmlOutput = (html: string): string => {
+    let normalized = html.trim();
+
+    // If no <html> tag, wrap with minimal HTML structure
+    if (!normalized.includes('<html')) {
+      normalized = `<!doctype html><html><head><meta charset="utf-8">${RESUME_CSS_BLOCK}</head><body>${normalized}</body></html>`;
+    } else {
+      // If <head> exists but no <style>, inject CSS after <head>
+      if (normalized.includes('<head>') && !normalized.includes('<style>')) {
+        normalized = normalized.replace('<head>', `<head>${RESUME_CSS_BLOCK}`);
+      }
+    }
+
+    return normalized;
+  };
+
+  // Download HTML file
+  const downloadHtmlFile = (htmlContent: string, filename: string = 'resume.html') => {
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  // Generate and download HTML resume
+  const generateAndDownloadResume = async () => {
+    setIsGeneratingResume(true);
+    setResumeGenerationError("");
+
+    try {
+      // TODO: In the future, fetch resume data from backend API
+      // const response = await fetch('/api/improved-resume');
+      // const resumeData = await response.json();
+      
+      // For now, use demo data
+      const resumeJsonData = JSON.stringify(demoResumeData, null, 2);
+      
+      const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-lite" });
+
+      // Prepare the prompt parts
+      const parts = [
+        RESUME_SYSTEM_PROMPT,
+        `\n${RESUME_CSS_BLOCK}`,
+        `\nRESUME INPUT (may be JSON or text):\n${resumeJsonData}`,
+      ];
+
+      // Add job description if we have target role and resume data
+      if (targetRole && resumeData) {
+        const jobDescription = `Generate a resume optimized for the role: ${targetRole}. 
+        Focus on highlighting skills: ${resumeData.skills.join(', ')}. 
+        Experience level: ${resumeData.experience_years} years.`;
+        parts.push(`\nJOB DESCRIPTION:\n${jobDescription}`);
+      }
+
+      const result = await model.generateContent(parts.join('\n'));
+      const response = await result.response;
+      const htmlContent = response.text();
+
+      // Normalize the HTML output
+      const normalizedHtml = normalizeHtmlOutput(htmlContent);
+
+      // Download the file
+      downloadHtmlFile(normalizedHtml);
+
+    } catch (err: any) {
+      console.error('Error generating resume:', err);
+      setResumeGenerationError(`Resume generation failed: ${err.message || 'Unknown error'}`);
+    } finally {
+      setIsGeneratingResume(false);
     }
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      {/* Header */}
-      <header className="bg-black/40 backdrop-blur-xl border-b border-white/10 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <div className="w-12 h-12 bg-gradient-to-br from-violet-500 to-fuchsia-500 rounded-2xl flex items-center justify-center shadow-lg shadow-violet-500/50">
-                <span className="text-white text-2xl font-bold">R</span>
-              </div>
-              <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full animate-pulse" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent">
-                ResuMatch
-              </h1>
-              <p className="text-xs text-purple-300 font-medium">AI Career Intelligence</p>
-            </div>
-          </div>
-
-          {/* Progress Steps */}
-          <div className="hidden md:flex items-center gap-3">
+      {/* Progress Steps */}
+      <div className="bg-black/20 backdrop-blur-sm border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex justify-center items-center gap-3">
             {[
               { num: 1, label: "Role" },
               { num: 2, label: "Resume" },
@@ -659,7 +764,7 @@ Provide honest, specific, and actionable feedback. Be critical but constructive.
             ))}
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-6 py-16">
@@ -836,6 +941,7 @@ Provide honest, specific, and actionable feedback. Be critical but constructive.
               </div>
             </div>
 
+
             <button
               onClick={searchJobs}
               disabled={loading}
@@ -938,31 +1044,47 @@ Provide honest, specific, and actionable feedback. Be critical but constructive.
                     {job.description}
                   </p>
 
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3">
                     <a
                       href={job.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 py-3 px-6 bg-white/10 backdrop-blur-sm text-white rounded-xl font-semibold hover:bg-white/20 transition-all border border-white/20 text-center flex items-center justify-center gap-2 group"
+                      className="py-2 px-4 bg-white/10 backdrop-blur-sm text-white rounded-lg font-medium hover:bg-white/20 transition-all border border-white/20 text-center flex items-center justify-center gap-2 group text-sm"
                     >
-                      View Job Details
-                      <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      View Details
+                      <svg className="w-3 h-3 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                       </svg>
                     </a>
                     <button
+                      onClick={() => {
+                        // Store resume data, job URL, and selected role in sessionStorage for the optimizer page to access
+                        if (resumeData) {
+                          sessionStorage.setItem('resumeData', JSON.stringify(resumeData));
+                          sessionStorage.setItem('resumeText', resumeText || '');
+                          sessionStorage.setItem('selectedJobUrl', job.url);
+                          sessionStorage.setItem('selectedRole', targetRole);
+                        }
+                        window.open(`/resume-optimizer?jobId=${job.id}`, '_blank');
+                      }}
+                      className="py-2 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg font-medium hover:shadow-lg hover:shadow-emerald-500/50 transition-all flex items-center gap-2 text-sm"
+                    >
+                      <span className="text-sm">📄</span>
+                      Optimize Resume
+                    </button>
+                    <button
                       onClick={() => calculateMatch(job)}
                       disabled={loading && selectedJob?.id === job.id}
-                      className="py-3 px-6 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white rounded-xl font-semibold hover:shadow-lg hover:shadow-violet-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                      className="py-2 px-4 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white rounded-lg font-medium hover:shadow-lg hover:shadow-violet-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm"
                     >
                       {loading && selectedJob?.id === job.id ? (
                         <>
-                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                          <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                           Analyzing...
                         </>
                       ) : (
                         <>
-                          <span className="text-lg">✨</span>
+                          <span className="text-sm">✨</span>
                           Check Match
                         </>
                       )}

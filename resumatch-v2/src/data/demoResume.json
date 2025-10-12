@@ -1,0 +1,210 @@
+{
+  "basics": {
+    "name": "Sarah Johnson",
+    "email": "sarah.johnson@email.com",
+    "phone": "+1 (555) 123-4567",
+    "location": {
+      "city": "San Francisco",
+      "region": "CA",
+      "countryCode": "US"
+    },
+    "profiles": [
+      {
+        "network": "LinkedIn",
+        "username": "sarah-johnson-dev",
+        "url": "https://linkedin.com/in/sarah-johnson-dev"
+      },
+      {
+        "network": "GitHub",
+        "username": "sarahjohnson",
+        "url": "https://github.com/sarahjohnson"
+      }
+    ],
+    "summary": "Experienced Full Stack Developer with 5+ years building scalable web applications. Passionate about creating user-centric solutions using modern technologies. Strong background in React, Node.js, and cloud architecture."
+  },
+  "work": [
+    {
+      "company": "TechCorp Inc.",
+      "position": "Senior Full Stack Developer",
+      "website": "https://techcorp.com",
+      "startDate": "2022-01",
+      "endDate": "Present",
+      "summary": "Lead development of customer-facing applications serving 100K+ users",
+      "highlights": [
+        "Architected and implemented microservices using Node.js and Docker",
+        "Reduced application load time by 40% through performance optimization",
+        "Mentored 3 junior developers and conducted code reviews",
+        "Implemented CI/CD pipelines using GitHub Actions and AWS"
+      ]
+    },
+    {
+      "company": "StartupXYZ",
+      "position": "Full Stack Developer",
+      "website": "https://startupxyz.com",
+      "startDate": "2020-06",
+      "endDate": "2021-12",
+      "summary": "Built and maintained web applications for a fast-growing startup",
+      "highlights": [
+        "Developed responsive React applications with Redux state management",
+        "Created RESTful APIs using Express.js and PostgreSQL",
+        "Collaborated with design team to implement pixel-perfect UI components",
+        "Integrated third-party services including payment processing and analytics"
+      ]
+    },
+    {
+      "company": "Digital Solutions LLC",
+      "position": "Frontend Developer",
+      "website": "https://digitalsolutions.com",
+      "startDate": "2019-03",
+      "endDate": "2020-05",
+      "summary": "Focused on frontend development and user experience optimization",
+      "highlights": [
+        "Built responsive websites using HTML5, CSS3, and JavaScript",
+        "Implemented accessibility features to meet WCAG 2.1 standards",
+        "Collaborated with UX designers to create intuitive user interfaces",
+        "Optimized website performance resulting in 25% faster load times"
+      ]
+    }
+  ],
+  "volunteer": [
+    {
+      "organization": "Code for Good",
+      "position": "Volunteer Developer",
+      "website": "https://codeforgood.org",
+      "startDate": "2021-01",
+      "endDate": "Present",
+      "summary": "Develop web applications for non-profit organizations",
+      "highlights": [
+        "Built donation tracking system for local food bank",
+        "Created volunteer management portal for community center",
+        "Led workshops teaching web development to underprivileged youth"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of California, Berkeley",
+      "area": "Computer Science",
+      "studyType": "Bachelor",
+      "startDate": "2015-09",
+      "endDate": "2019-05",
+      "gpa": "3.7",
+      "courses": [
+        "Data Structures and Algorithms",
+        "Software Engineering",
+        "Database Systems",
+        "Web Development"
+      ]
+    }
+  ],
+  "awards": [
+    {
+      "title": "Employee of the Year",
+      "date": "2022-12",
+      "awarder": "TechCorp Inc.",
+      "summary": "Recognized for outstanding contribution to product development and team leadership"
+    },
+    {
+      "title": "Best Hackathon Project",
+      "date": "2021-08",
+      "awarder": "SF Tech Week",
+      "summary": "Won first place for developing an AI-powered resume optimization tool"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "AWS Certified Developer - Associate",
+      "date": "2022-03",
+      "issuer": "Amazon Web Services"
+    },
+    {
+      "name": "React Developer Certification",
+      "date": "2021-09",
+      "issuer": "Meta"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Programming Languages",
+      "level": "Expert",
+      "keywords": [
+        "JavaScript",
+        "TypeScript",
+        "Python",
+        "Java",
+        "SQL"
+      ]
+    },
+    {
+      "name": "Frontend Technologies",
+      "level": "Expert",
+      "keywords": [
+        "React",
+        "Vue.js",
+        "HTML5",
+        "CSS3",
+        "Tailwind CSS",
+        "Sass"
+      ]
+    },
+    {
+      "name": "Backend Technologies",
+      "level": "Advanced",
+      "keywords": [
+        "Node.js",
+        "Express.js",
+        "Django",
+        "PostgreSQL",
+        "MongoDB",
+        "Redis"
+      ]
+    },
+    {
+      "name": "Cloud & DevOps",
+      "level": "Intermediate",
+      "keywords": [
+        "AWS",
+        "Docker",
+        "Kubernetes",
+        "GitHub Actions",
+        "Jenkins"
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "language": "English",
+      "fluency": "Native"
+    },
+    {
+      "language": "Spanish",
+      "fluency": "Conversational"
+    }
+  ],
+  "interests": [
+    {
+      "name": "Open Source",
+      "keywords": [
+        "Contributing to React ecosystem",
+        "Maintaining personal projects on GitHub"
+      ]
+    },
+    {
+      "name": "Photography",
+      "keywords": [
+        "Street photography",
+        "Digital art"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "name": "Michael Chen",
+      "reference": "Senior Engineering Manager at TechCorp Inc. - sarah.johnson@email.com - +1 (555) 987-6543"
+    },
+    {
+      "name": "Emily Rodriguez",
+      "reference": "Product Manager at StartupXYZ - emily@startupxyz.com - +1 (555) 456-7890"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "basic_qualifications": {
+    "education": "Bachelor's degree in Computer Science or related field",
+    "experience": "2+ years of software development experience"
+  },
+  "company": "Shopify",
+  "compensation_range": {
+    "base_salary": "$120,000 - $170,000",
+    "total_compensation_potential": "Up to $220,000"
+  },
+  "job_level": "Mid-Level",
+  "job_summary": "We are looking for a talented frontend engineer to join our team...",
+  "key_responsibilities": [
+    "Build accessible, responsive UIs",
+    "Own component libraries and design systems",
+    "Collaborate with cross-functional teams",
+    "Write clean, maintainable code"
+  ],
+  "location": "Remote",
+  "preferred_qualifications": {
+    "cultural_fit": [
+      "Team player with good communication skills",
+      "Proactive and self-motivated"
+    ],
+    "technical_expertise": [
+      "Expertise in React",
+      "TypeScript proficiency",
+      "Testing (Jest, RTL)"
+    ]
+  },
+  "role_title": "Frontend Engineer"
+}

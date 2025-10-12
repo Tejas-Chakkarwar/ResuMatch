@@ -1,0 +1,32 @@
+{
+  "basic_qualifications": {
+    "education": "Bachelor's degree in Computer Science or related field",
+    "experience": "2+ years of software development experience"
+  },
+  "company": "Snowflake",
+  "compensation_range": {
+    "base_salary": "$135,000 - $180,000",
+    "total_compensation_potential": "Up to $240,000"
+  },
+  "job_level": "Mid-Level",
+  "job_summary": "We are looking for a talented data engineer to join our team...",
+  "key_responsibilities": [
+    "Build and maintain ETL/ELT pipelines",
+    "Optimize data models and warehouses",
+    "Collaborate with cross-functional teams",
+    "Write clean, maintainable code"
+  ],
+  "location": "Austin, TX",
+  "preferred_qualifications": {
+    "cultural_fit": [
+      "Team player with good communication skills",
+      "Proactive and self-motivated"
+    ],
+    "technical_expertise": [
+      "Spark/Databricks experience",
+      "Airflow or Dagster",
+      "Data modeling (Dimensional/DDL)"
+    ]
+  },
+  "role_title": "Data Engineer"
+}

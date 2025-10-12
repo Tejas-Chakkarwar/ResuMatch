@@ -1,0 +1,32 @@
+{
+  "basic_qualifications": {
+    "education": "Bachelor's degree in Computer Science or related field",
+    "experience": "2+ years of software development experience"
+  },
+  "company": "Cloudflare",
+  "compensation_range": {
+    "base_salary": "$130,000 - $175,000",
+    "total_compensation_potential": "Up to $230,000"
+  },
+  "job_level": "Mid-Level",
+  "job_summary": "We are looking for a talented devops engineer to join our team...",
+  "key_responsibilities": [
+    "Build CI/CD pipelines",
+    "Own observability and reliability",
+    "Collaborate with cross-functional teams",
+    "Write clean, maintainable code"
+  ],
+  "location": "Austin, TX",
+  "preferred_qualifications": {
+    "cultural_fit": [
+      "Team player with good communication skills",
+      "Proactive and self-motivated"
+    ],
+    "technical_expertise": [
+      "Kubernetes and Docker",
+      "Terraform and IaC",
+      "Monitoring (Prometheus/Grafana)"
+    ]
+  },
+  "role_title": "DevOps Engineer"
+}
