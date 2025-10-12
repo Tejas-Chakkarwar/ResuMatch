@@ -8,7 +8,8 @@ A beautiful, modern resume and job matching application built from scratch with 
 - **💼 Smart Job Matching** - Search for jobs with Tavily and get real-time opportunities
 - **📊 Match Scoring** - AI-powered compatibility scoring between your resume and job descriptions
 - **🎨 Beautiful UI** - Modern gradient-based design with smooth animations
-- **⚡ 100% Frontend** - No backend needed! All APIs called directly from the browser
+- **🔌 External API Integration** - Expose all user data to your own ML models via REST API
+- **⚡ Flexible Architecture** - Works standalone or integrated with external backends
 
 ## 🚀 Quick Start
 
@@ -114,12 +115,27 @@ const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
 ```
 resumatch-v2/
 ├── app/
+│   ├── api/                     # API routes for external integration
+│   │   ├── process-resume/
+│   │   │   └── route.ts         # Resume & job data endpoint
+│   │   └── evaluate-match/
+│   │       └── route.ts         # Evaluation endpoint
 │   ├── components/
 │   │   └── ResuMatchApp.tsx    # Main application component
 │   ├── globals.css              # Global styles + animations
 │   ├── layout.tsx               # Root layout
 │   └── page.tsx                 # Home page
+├── types/
+│   └── external-api.ts          # TypeScript types for API payloads
+├── example-server/              # Example Flask server for testing
+│   ├── server.py                # Working example endpoint
+│   ├── requirements.txt
+│   └── README.md
+├── scripts/
+│   └── test-external-endpoint.ts # Testing script
 ├── .env.local                   # API keys (not in git)
+├── API_INTEGRATION_GUIDE.md     # Complete integration guide
+├── EXTERNAL_ENDPOINT_CONFIG.md  # Endpoint configuration details
 ├── package.json
 ├── tsconfig.json
 └── tailwind.config.ts
@@ -130,9 +146,17 @@ resumatch-v2/
 Create `.env.local` with:
 
 ```env
+# Required - AI and Search APIs
 NEXT_PUBLIC_GEMINI_API_KEY=your_gemini_key_here
 NEXT_PUBLIC_TAVILY_API_KEY=your_tavily_key_here
+
+# Optional - External Model Integration
+EXTERNAL_MODEL_ENDPOINT=https://your-endpoint.com/api/process
+EXTERNAL_EVALUATION_ENDPOINT=https://your-endpoint.com/api/evaluate
+EXTERNAL_MODEL_API_KEY=your_external_api_key
 ```
+
+> **📘 New Feature:** External endpoint integration allows you to send all user data to your own backend/ML model for processing. See [API Integration Guide](./API_INTEGRATION_GUIDE.md) for details.
 
 ## 🎯 Key Components
 
@@ -222,6 +246,56 @@ const roles = ["Your Custom Role", ...];
 ## 📝 License
 
 MIT License - feel free to use for your projects!
+
+## 🔌 External API Integration
+
+ResuMatch can send all user data to your external endpoint for custom processing, ML models, or storage.
+
+### Quick Setup
+
+1. **Set environment variable:**
+   ```env
+   EXTERNAL_MODEL_ENDPOINT=https://your-endpoint.com/api/process
+   ```
+
+2. **Test with example server:**
+   ```bash
+   cd example-server
+   pip install -r requirements.txt
+   python server.py
+   ```
+
+3. **Configure .env.local:**
+   ```env
+   EXTERNAL_MODEL_ENDPOINT=http://localhost:5000/api/process
+   ```
+
+### Data Flow
+
+The app automatically sends data at three key moments:
+
+1. **Resume Parsed** - Structured resume data + raw text
+2. **Job Search** - Found jobs + user profile
+3. **Job Evaluation** - Detailed match analysis + scores
+
+### Documentation
+
+- **[API Integration Guide](./API_INTEGRATION_GUIDE.md)** - Complete setup guide
+- **[External Endpoint Config](./EXTERNAL_ENDPOINT_CONFIG.md)** - Payload details
+- **[Example Server](./example-server/README.md)** - Working Flask example
+- **[Type Definitions](./types/external-api.ts)** - TypeScript types
+
+### Test Your Integration
+
+```bash
+# Run test script
+npx tsx scripts/test-external-endpoint.ts
+
+# Or test manually
+curl -X POST http://localhost:5000/api/process \
+  -H "Content-Type: application/json" \
+  -d '{"type":"resume_parsed",...}'
+```
 
 ## 🤝 Contributing
 

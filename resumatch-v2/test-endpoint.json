@@ -1,0 +1,12 @@
+{
+  "type": "resume_parsed",
+  "target_role": "Full Stack Developer",
+  "resume_data": {
+    "skills": ["JavaScript", "React", "Node.js", "Python", "TypeScript"],
+    "experience_years": 5,
+    "education": ["Bachelor's Degree in Computer Science"],
+    "summary": "Experienced full-stack developer with strong background in web technologies"
+  },
+  "resume_text": "John Doe\nSoftware Engineer\n\nEXPERIENCE:\n- Senior Developer at Company X",
+  "timestamp": "2025-10-12T03:30:00.000Z"
+}

@@ -57,6 +57,26 @@ export default function ResuMatchApp() {
   const [resumeText, setResumeText] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Send data to external endpoint
+  const sendToExternalEndpoint = async (endpoint: string, payload: any) => {
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+      
+      const result = await response.json();
+      console.log('External endpoint response:', result);
+      return result;
+    } catch (error) {
+      console.error('Error sending to external endpoint:', error);
+      throw error;
+    }
+  };
+
   // Parse resume with Gemini
   const parseResume = async (text: string) => {
     setLoading(true);
@@ -84,6 +104,20 @@ Return ONLY the JSON object, no other text.`;
       if (jsonMatch) {
         const data = JSON.parse(jsonMatch[0]);
         setResumeData(data);
+        
+        // Send parsed resume data to external endpoint
+        try {
+          await sendToExternalEndpoint('/api/process-resume', {
+            type: 'resume_parsed',
+            target_role: targetRole,
+            resume_data: data,
+            resume_text: text,
+            timestamp: new Date().toISOString()
+          });
+        } catch (error) {
+          console.error('Failed to send to external endpoint, continuing anyway:', error);
+        }
+        
         setStep(3);
       }
     } catch (error: any) {
@@ -271,6 +305,21 @@ Return ONLY the JSON array, nothing else.`;
       }
 
       setJobs(validJobs);
+      
+      // Send job search results to external endpoint
+      try {
+        await sendToExternalEndpoint('/api/process-resume', {
+          type: 'job_search_results',
+          target_role: targetRole,
+          resume_data: resumeData,
+          jobs: validJobs,
+          total_results: validJobs.length,
+          timestamp: new Date().toISOString()
+        });
+      } catch (error) {
+        console.error('Failed to send job search results to external endpoint, continuing anyway:', error);
+      }
+      
       setStep(4);
     } catch (error) {
       console.error("Job search error:", error);
@@ -404,6 +453,31 @@ Provide honest, specific, and actionable feedback. Be critical but constructive.
       }
       
       const evaluationData: JobEvaluation = JSON.parse(jsonText);
+      
+      // Send evaluation data to external endpoint
+      try {
+        await sendToExternalEndpoint('/api/evaluate-match', {
+          type: 'job_evaluation',
+          target_role: targetRole,
+          resume_data: resumeData,
+          job: {
+            id: job.id,
+            title: job.title,
+            company: job.company,
+            location: job.location,
+            type: job.type,
+            url: job.url,
+            description: job.description,
+            skills: job.skills,
+            salary: job.salary
+          },
+          evaluation: evaluationData,
+          timestamp: new Date().toISOString()
+        });
+      } catch (error) {
+        console.error('Failed to send evaluation to external endpoint, continuing anyway:', error);
+      }
+      
       setEvaluation(evaluationData);
     } catch (error: any) {
       console.error("Match error:", error);
