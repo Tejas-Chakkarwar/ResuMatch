@@ -160,6 +160,46 @@
                         </button>
                     </div>
 
+                    <!-- AI Parsing Status -->
+                    <div class="parsing-status" id="parsingStatus" style="display: none;">
+                        <div class="parsing-header">
+                            <h4>AI Analysis</h4>
+                            <span class="parsing-badge" id="parsingBadge">Analyzing...</span>
+                        </div>
+                        <div class="parsing-steps" id="parsingSteps">
+                            <div class="parsing-step" id="step1">
+                                <div class="step-icon">📄</div>
+                                <div class="step-text">Extracting text from PDF...</div>
+                            </div>
+                            <div class="parsing-step" id="step2">
+                                <div class="step-icon">🤖</div>
+                                <div class="step-text">Analyzing with Gemini AI...</div>
+                            </div>
+                            <div class="parsing-step" id="step3">
+                                <div class="step-icon">✨</div>
+                                <div class="step-text">Generating insights...</div>
+                            </div>
+                        </div>
+                        <div class="parsing-results" id="parsingResults" style="display: none;">
+                            <div class="result-item">
+                                <strong>Skills Found:</strong>
+                                <span id="skillsCount">0</span>
+                            </div>
+                            <div class="result-item">
+                                <strong>Experience:</strong>
+                                <span id="experienceYears">-</span>
+                            </div>
+                            <div class="result-item">
+                                <strong>Text Extracted:</strong>
+                                <span id="textLength">0 chars</span>
+                            </div>
+                            <div class="result-item">
+                                <strong>AI Suggestions:</strong>
+                                <span id="suggestionsCount">0</span>
+                            </div>
+                        </div>
+                    </div>
+
                     <button class="btn-primary" id="analyzeBtn" disabled>
                         <span>Find Jobs Now</span>
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -275,6 +315,81 @@
         </footer>
     </div>
 
+    <!-- AI Copilot Chat -->
+    <div class="copilot-container" id="copilotContainer">
+        <button class="copilot-toggle" id="copilotToggle" title="AI Assistant">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="square"/>
+                <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+                <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+            </svg>
+            <span class="copilot-badge" id="copilotBadge">AI</span>
+        </button>
+
+        <div class="copilot-chat" id="copilotChat">
+            <div class="copilot-header">
+                <div class="copilot-header-left">
+                    <div class="copilot-avatar">🤖</div>
+                    <div>
+                        <h3>ResuMatch AI</h3>
+                        <p class="copilot-status">Always ready to help</p>
+                    </div>
+                </div>
+                <button class="copilot-close" id="copilotClose">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="copilot-messages" id="copilotMessages">
+                <div class="copilot-message copilot-message-ai">
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            <strong>Hey there! 👋</strong><br><br>
+                            I'm your AI career assistant. I can help you with:<br><br>
+                            • Resume analysis and optimization<br>
+                            • Job search strategies<br>
+                            • Understanding your match scores<br>
+                            • Interview preparation tips<br>
+                            • Career advice<br><br>
+                            What would you like to work on today?
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="copilot-suggestions" id="copilotSuggestions">
+                <button class="suggestion-chip" data-action="analyze">📊 Analyze my resume</button>
+                <button class="suggestion-chip" data-action="improve">✨ How to improve?</button>
+                <button class="suggestion-chip" data-action="jobs">🎯 Find best jobs</button>
+                <button class="suggestion-chip" data-action="explain">❓ Explain my score</button>
+            </div>
+
+            <div class="copilot-input-area">
+                <textarea 
+                    class="copilot-input" 
+                    id="copilotInput" 
+                    placeholder="Ask me anything about your job search..."
+                    rows="1"
+                ></textarea>
+                <button class="copilot-send" id="copilotSend" disabled>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="square"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        // Configure PDF.js worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    
     <script src="config.js"></script>
     <script src="script.js"></script>
 </body>

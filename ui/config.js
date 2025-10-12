@@ -1,9 +1,15 @@
-// Tavily API Configuration
-// Get your API key from https://tavily.com
+// API Configuration
+// Get your API keys from:
+// - Gemini: https://makersuite.google.com/app/apikey
+// - Tavily: https://tavily.com
 
 const CONFIG = {
+    // Gemini API Configuration
+    GEMINI_API_KEY: 'AIzaSyCOiR98piaMKiGa6JW7dPimPz6RBYAsOYY',
+    GEMINI_API_URL: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent',
+    
     // Add your Tavily API key here
-    TAVILY_API_KEY: 'key_here',
+    TAVILY_API_KEY: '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',
     
     // Tavily API endpoint
     TAVILY_API_URL: 'https://api.tavily.com/search',
@@ -24,5 +30,5 @@ const CONFIG = {
 };
 
 // For demo purposes, you can also use mock data
-CONFIG.USE_MOCK_DATA = false; // Set to false when you add your Tavily API key
+CONFIG.USE_MOCK_DATA = false; // Set to false when you add your API keys
 
