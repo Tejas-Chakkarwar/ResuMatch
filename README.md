@@ -18,12 +18,4 @@ It helps users discover **tailored job opportunities** and automatically **enhan
 ---
 
 ## 🧩 System Architecture
-
-```mermaid
-flowchart LR
-    U(User) -->|1. Resume, Job preference| RL(RL Agent)
-    RL -->|2. Self-refining on predefined params| RL
-    RL -->|3. Send refined resume| J(Judge LLM)
-    J -->|4. Feedback + Score| RL
-    RL -->|5. Learn from feedback| RL
-    RL -->|6. New and better resume| U
+![Diagram](Flow_Diagram)
