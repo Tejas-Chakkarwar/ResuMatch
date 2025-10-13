@@ -44,14 +44,14 @@ interface JobData {
 
 export default function ResumeOptimizerPage() {
   const searchParams = useSearchParams();
-  const jobId = searchParams.get('jobId');
+  const jobId = searchParams?.get('jobId');
   
   const [isGeneratingResume, setIsGeneratingResume] = useState(false);
   const [resumeGenerationError, setResumeGenerationError] = useState("");
   const [jobData, setJobData] = useState<JobData | null>(null);
   const [backendEndpoint] = useState("http://10.20.15.89:5001/api/getData");
   const [isDownloadingResume, setIsDownloadingResume] = useState(false);
-  const [optimizationScores, setOptimizationScores] = useState<number[]>([65, 72, 78, 82, 85]);
+  const [optimizationScores, setOptimizationScores] = useState<number[]>([0,0,0,0,0]);
   const [llmScoreHistory, setLlmScoreHistory] = useState<number[]>([]);
   const [hasOptimized, setHasOptimized] = useState(false);
   const [feedbackText, setFeedbackText] = useState<string>("");
@@ -108,13 +108,13 @@ export default function ResumeOptimizerPage() {
       const skillsSection = skillsMatch[1].trim();
       console.log('Technical skills section found:', skillsSection);
       
-      const skills = {
-        "programming_languages": [],
-        "frameworks": [],
-        "databases": [],
-        "cloud_devops": [],
-        "tools": []
-      };
+        const skills = {
+          "programming_languages": [] as string[],
+          "frameworks": [] as string[],
+          "databases": [] as string[],
+          "cloud_devops": [] as string[],
+          "tools": [] as string[]
+        };
       
       // Parse each skill category
       const lines = skillsSection.split('\n');
@@ -951,6 +951,7 @@ Return ONLY the complete HTML document with embedded CSS.`;
 
             // Store feedback, score, and optimized resume from backend response
             console.log('Full backend response structure:', JSON.stringify(backendResponse, null, 2));
+            console.log('Backend response keys:', Object.keys(backendResponse));
             
             if (backendResponse.analysis_result && backendResponse.analysis_result.finalResume) {
               console.log('Analysis result structure:', JSON.stringify(backendResponse.analysis_result, null, 2));
@@ -965,10 +966,25 @@ Return ONLY the complete HTML document with embedded CSS.`;
               console.log('State updated - optimizedResumeJson:', finalResume.new_resume);
               
               // Extract and store LLM score history (keep as raw scores 0-10)
-              if (finalResume.llm_score_history && Array.isArray(finalResume.llm_score_history)) {
-                const scores = finalResume.llm_score_history.map((score: number) => Math.round(score * 10) / 10); // Keep as decimal
+              // Check multiple possible locations for llm_score_history
+              let llmHistory = null;
+              
+              // Try different possible locations
+              if (backendResponse.llm_score_history) {
+                llmHistory = backendResponse.llm_score_history;
+                console.log('Found llm_score_history in backendResponse.llm_score_history');
+              } else if (finalResume.llm_score_history) {
+                llmHistory = finalResume.llm_score_history;
+                console.log('Found llm_score_history in finalResume.llm_score_history');
+              } else if (backendResponse.analysis_result?.llm_score_history) {
+                llmHistory = backendResponse.analysis_result.llm_score_history;
+                console.log('Found llm_score_history in backendResponse.analysis_result.llm_score_history');
+              }
+              
+              if (llmHistory && Array.isArray(llmHistory)) {
+                const scores = llmHistory.map((score: number) => Math.round(score * 10) / 10); // Keep as decimal
                 setLlmScoreHistory(scores);
-                console.log('LLM Score History (raw):', finalResume.llm_score_history);
+                console.log('LLM Score History (raw):', llmHistory);
                 console.log('LLM Score History (stored):', scores);
                 
                 // Calculate growth metrics
@@ -976,6 +992,18 @@ Return ONLY the complete HTML document with embedded CSS.`;
                   const absoluteGrowth = (scores[scores.length - 1] - scores[0]).toFixed(1);
                   const percentageGrowth = ((scores[scores.length - 1] - scores[0]) / scores[0] * 100).toFixed(1);
                   console.log(`Growth: +${absoluteGrowth} points (${percentageGrowth}% improvement)`);
+                }
+              } else {
+                console.log('No LLM score history found in any location');
+                console.log('backendResponse.llm_score_history:', backendResponse.llm_score_history);
+                console.log('finalResume.llm_score_history:', finalResume.llm_score_history);
+                console.log('backendResponse.analysis_result?.llm_score_history:', backendResponse.analysis_result?.llm_score_history);
+                
+                // Fallback: Create a single score entry from overall_score
+                if (finalResume.overall_score) {
+                  const fallbackScore = Math.round(finalResume.overall_score * 10) / 10;
+                  setLlmScoreHistory([fallbackScore]);
+                  console.log('Created fallback LLM score history:', [fallbackScore]);
                 }
               }
               
@@ -1049,10 +1077,6 @@ Return ONLY the complete HTML document with embedded CSS.`;
               {isGeneratingResume ? 'Optimizing Resume...' : 'Optimize Resume'}
             </button>
 
-            {/* Debug Info */}
-            <div className="text-xs text-gray-500 mb-2">
-              Debug: hasOptimized={hasOptimized ? 'true' : 'false'}, optimizedResumeJson={optimizedResumeJson ? 'exists' : 'null'}
-            </div>
 
             {/* Download HTML Resume Button */}
             <div className="w-full max-w-md">
@@ -1132,6 +1156,12 @@ Return ONLY the complete HTML document with embedded CSS.`;
                 </p>
                 
                 <div className="bg-white p-4 rounded-lg shadow-sm">
+                  {/* Debug Info */}
+                  {/* <div className="mb-2 text-xs text-gray-500">
+                    Debug: llmScoreHistory.length = {llmScoreHistory.length}, hasOptimized = {hasOptimized ? 'true' : 'false'}
+                    {llmScoreHistory.length > 0 && `, scores: [${llmScoreHistory.join(', ')}]`}
+                  </div> */}
+                  
                   {/* Dynamic Graph based on LLM Score History */}
                   {llmScoreHistory.length > 0 ? (
                     <>
@@ -1139,48 +1169,59 @@ Return ONLY the complete HTML document with embedded CSS.`;
                         Rendering {llmScoreHistory.length} LLM scores: {llmScoreHistory.join(', ')}/10
                       </div>
                       
-                      {/* Y-axis labels */}
-                      <div className="relative mb-2">
-                        <div className="flex justify-between text-xs text-gray-400 absolute -top-6 left-0 right-0">
-                          <span>10</span>
-                          <span>8</span>
-                          <span>6</span>
-                          <span>4</span>
-                          <span>2</span>
-                          <span>0</span>
+                      {/* Graph Container with proper axes */}
+                      <div className="relative pl-8">
+                        {/* Y-axis labels positioned correctly - showing actual scores */}
+                        <div className="absolute left-0 top-0 h-40 flex flex-col justify-between text-xs text-gray-600 font-medium w-8">
+                          {llmScoreHistory.map((score, index) => (
+                            <span key={index} className="text-right">
+                              {score}
+                            </span>
+                          ))}
                         </div>
-                      </div>
-                      
-                      {/* Graph with Y-axis */}
-                      <div className="flex items-end justify-between h-48 gap-2 border-l-2 border-b-2 border-gray-300 pl-4 pb-4">
-                        {llmScoreHistory.map((score, index) => (
-                          <div key={index} className="flex flex-col items-center flex-1">
-                            <div 
-                              className="bg-gradient-to-t from-green-500 to-green-400 rounded-t-lg w-full min-h-2 transition-all duration-1000 ease-out"
-                              style={{ 
-                                height: `${(score / 10) * 180}px`,
-                                animationDelay: `${index * 200}ms`
-                              }}
-                            ></div>
-                            <div className="mt-2 text-xs font-medium text-gray-600">
-                              {score}/10
-                            </div>
-                            <div className="text-xs text-gray-500 mt-1">
-                              Iter {index + 1}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                      
-                      {/* X-axis label */}
-                      <div className="text-center mt-2 text-xs text-gray-500">
-                        Number of Iterations
+                        
+                        {/* Y-axis label */}
+                        <div className="absolute -left-6 top-1/2 transform -translate-y-1/2 -rotate-90 text-xs text-gray-500 font-medium whitespace-nowrap">
+                          Score (0-10)
+                        </div>
+                        
+                        {/* Graph area with borders */}
+                        <div className="border-l-2 border-b-2 border-gray-300 h-40 flex items-end justify-between gap-2 pb-4 pl-4">
+                          {llmScoreHistory.map((score, index) => {
+                            // Calculate bar height based on the score's position in the range
+                            const minScore = Math.min(...llmScoreHistory);
+                            const maxScore = Math.max(...llmScoreHistory);
+                            const scoreRange = maxScore - minScore;
+                            const normalizedScore = scoreRange > 0 ? (score - minScore) / scoreRange : 0.5;
+                            const barHeight = Math.max(normalizedScore * 140, 20); // Reduced max height to 140px, minimum 20px
+                            
+                            return (
+                              <div key={index} className="flex flex-col items-center flex-1">
+                                <div 
+                                  className="bg-gradient-to-t from-green-500 to-green-400 rounded-t-lg w-full min-h-2 transition-all duration-1000 ease-out"
+                                  style={{ 
+                                    height: `${barHeight}px`,
+                                    animationDelay: `${index * 200}ms`
+                                  }}
+                                ></div>
+                                <div className="mt-2 text-xs font-medium text-gray-600">
+                                  {score}
+                                </div>
+                                <div className="text-xs text-gray-500 mt-1">
+                                  Iter {index + 1}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        
+                        {/* X-axis label */}
+                        <div className="text-center mt-2 text-xs text-gray-500">
+                          Number of Iterations
+                        </div>
                       </div>
                       
                       <div className="mt-4 flex justify-between items-center">
-                        <div className="text-sm text-gray-600">
-                          <span className="font-medium">Current Score:</span> {llmScoreHistory[llmScoreHistory.length - 1]}/10
-                        </div>
                         {llmScoreHistory.length > 1 && (
                           <div className="text-sm text-green-600 font-medium">
                             <span className="text-gray-600">Growth:</span> +{(llmScoreHistory[llmScoreHistory.length - 1] - llmScoreHistory[0]).toFixed(1)} points
@@ -1205,7 +1246,7 @@ Return ONLY the complete HTML document with embedded CSS.`;
                               }}
                             ></div>
                             <div className="mt-2 text-xs font-medium text-gray-600">
-                              {score}%
+                              {score}
                             </div>
                             <div className="text-xs text-gray-500 mt-1">
                               Iter {index + 1}

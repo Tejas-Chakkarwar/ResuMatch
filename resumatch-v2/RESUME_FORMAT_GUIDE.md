@@ -111,65 +111,6 @@ GPA: 3.6/4.0
 ## Example of Well-Formatted Resume
 
 ```
-John Doe
-Phone: +1 (555) 123-4567
-Email: john.doe@email.com
-Location: San Francisco, CA
-LinkedIn: https://linkedin.com/in/johndoe
-GitHub: https://github.com/johndoe
-
-SUMMARY
-Full Stack Developer with 4+ years of experience building scalable web applications using modern JavaScript frameworks and cloud technologies.
-
-TECHNICAL SKILLS
-Programming Languages: JavaScript, Python, Java, TypeScript, Go
-Frameworks: React, Node.js, Express.js, Django, Spring Boot
-Databases: PostgreSQL, MongoDB, Redis, MySQL
-Cloud & DevOps: AWS, Docker, Kubernetes, Git, Jenkins
-
-EXPERIENCE
-
-Senior Software Engineer
-Tech Innovations Inc.
-San Francisco, CA
-March 2021 - Present
-• Led development of microservices architecture serving 500K+ users
-• Implemented CI/CD pipelines reducing deployment time by 60%
-• Mentored junior developers and conducted code reviews
-• Optimized database performance resulting in 35% faster queries
-
-Software Developer
-Web Solutions Co.
-San Jose, CA
-June 2019 - February 2021
-• Developed RESTful APIs using Node.js and Express
-• Built responsive frontend components with React
-• Collaborated with product team to define feature requirements
-• Improved application performance by 25% through code optimization
-
-PROJECTS
-
-Social Media Analytics Dashboard
-Technologies: React, Node.js, PostgreSQL, D3.js, AWS
-• Created real-time analytics dashboard for social media metrics
-• Implemented data visualization using D3.js
-• Built REST API with Node.js and PostgreSQL
-• Deployed on AWS with automated scaling
-
-Task Management System
-Technologies: Python, Django, SQLite, Docker
-• Developed collaborative task management application
-• Implemented user authentication and authorization
-• Built RESTful API with Django REST Framework
-• Containerized with Docker for easy deployment
-
-EDUCATION
-
-Bachelor of Science in Computer Science
-University of California, Berkeley
-Berkeley, CA
-August 2015 - May 2019
-GPA: 3.7/4.0
 ```
 
 ## Parsing Accuracy by Section
